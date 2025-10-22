@@ -10,17 +10,31 @@ const App = () => {
   const [wickets, setWickets] = useState(0);
   const [balls, setBalls] = useState(0);
   const [commentary, setCommentary] = useState("");
+  const [format, setFormat] = useState("T20");
+
+  // Define total overs for each format
+  const formatOvers = {
+    T5: 5,
+    T10: 10,
+    T20: 20,
+    ODI: 50,
+  };
+
+  const totalOvers = formatOvers[format];
+  const totalBalls = totalOvers * 6;
 
   const overs = `${Math.floor(balls / 6)}.${balls % 6}`;
   const runRate = balls > 0 ? (runs / (balls / 6)).toFixed(2) : 0.0;
   const remainingRuns = target - runs;
-  const remainingBalls = 120 - balls; // 20 overs = 120 balls
-  const requiredRate = remainingRuns > 0 && remainingBalls > 0
-    ? (remainingRuns / (remainingBalls / 6)).toFixed(2)
-    : 0.0;
+  const remainingBalls = totalBalls - balls;
+  const requiredRate =
+    remainingRuns > 0 && remainingBalls > 0
+      ? (remainingRuns / (remainingBalls / 6)).toFixed(2)
+      : 0.0;
 
+  // 🎯 Button Actions
   const addRun = (num, msg) => {
-    if (wickets < 10 && balls < 120) {
+    if (wickets < 10 && balls < totalBalls) {
       setRuns((prev) => prev + num);
       setBalls((prev) => prev + 1);
       setCommentary(msg);
@@ -28,7 +42,7 @@ const App = () => {
   };
 
   const addWicket = () => {
-    if (wickets < 10 && balls < 120) {
+    if (wickets < 10 && balls < totalBalls) {
       setWickets((prev) => prev + 1);
       setBalls((prev) => prev + 1);
       setCommentary("⚡ Wicket gone!");
@@ -36,7 +50,7 @@ const App = () => {
   };
 
   const addBall = () => {
-    if (wickets < 10 && balls < 120) {
+    if (wickets < 10 && balls < totalBalls) {
       setBalls((prev) => prev + 1);
       setCommentary("⏱️ Dot ball...");
     }
@@ -61,7 +75,8 @@ const App = () => {
 
   const matchStatus = () => {
     if (runs >= target) return `🏆 ${teamName} won the match!`;
-    if (balls >= 120 || wickets === 10) return `🎯 ${opponentName} won by ${target - runs} runs`;
+    if (balls >= totalBalls || wickets === 10)
+      return `🎯 ${opponentName} won by ${target - runs} runs`;
     return `Need ${remainingRuns} runs in ${remainingBalls} balls (RRR: ${requiredRate})`;
   };
 
@@ -81,6 +96,26 @@ const App = () => {
         >
           🏏 Cricket Scoreboard
         </motion.h1>
+
+        {/* Match Format Selector */}
+        <div className="mb-6">
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Select Match Format
+          </label>
+          <select
+            value={format}
+            onChange={(e) => {
+              setFormat(e.target.value);
+              reset();
+            }}
+            className="w-full px-4 py-2 border-2 border-green-500 rounded-xl text-center font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-400"
+          >
+            <option value="T5">T5 (5 overs)</option>
+            <option value="T10">T10 (10 overs)</option>
+            <option value="T20">T20 (20 overs)</option>
+            <option value="ODI">ODI (50 overs)</option>
+          </select>
+        </div>
 
         {/* Team Inputs */}
         <div className="grid grid-cols-2 gap-4 mb-4">
@@ -123,7 +158,7 @@ const App = () => {
               {runs}/{wickets}
             </h2>
             <p className="text-lg text-gray-700 font-medium">
-              Overs: {overs} | Run Rate: {runRate}
+              Overs: {overs}/{totalOvers} &nbsp; | &nbsp; Run Rate: {runRate}
             </p>
           </motion.div>
         </AnimatePresence>
@@ -151,15 +186,15 @@ const App = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4, duration: 0.5 }}
         >
-          <Button label="+1" onClick={() => addRun(1, "⚡ Quick single!")} color="bg-green-500 hover:bg-green-600" />
-          <Button label="+2" onClick={() => addRun(2, "🚀 Nice running between wickets!")} color="bg-lime-500 hover:bg-lime-600" />
-          <Button label="+3" onClick={() => addRun(3, "🏃 Brilliant running!")} color="bg-cyan-500 hover:bg-cyan-600" />
-          <Button label="+4" onClick={() => addRun(4, "🔥 Four through the covers!")} color="bg-blue-500 hover:bg-blue-600" />
-          <Button label="+6" onClick={() => addRun(6, "💥 Massive Six!")} color="bg-indigo-500 hover:bg-indigo-600" />
-          <Button label="Wicket" onClick={addWicket} color="bg-red-500 hover:bg-red-600" />
-          <Button label="Dot" onClick={addBall} color="bg-yellow-500 hover:bg-yellow-600 text-black" />
-          <Button label="Reset" onClick={reset} color="bg-gray-700 hover:bg-gray-800" />
-          <Button label="New Match" onClick={resetMatch} color="bg-black hover:bg-gray-900" />
+          <Button label="+1" icon="⚡" onClick={() => addRun(1, "⚡ Quick single!")} color="bg-green-500 hover:bg-green-600" />
+          <Button label="+2" icon="🚀" onClick={() => addRun(2, "🚀 Nice running between wickets!")} color="bg-lime-500 hover:bg-lime-600" />
+          <Button label="+3" icon="🏃" onClick={() => addRun(3, "🏃 Brilliant running!")} color="bg-cyan-500 hover:bg-cyan-600" />
+          <Button label="+4" icon="🔥" onClick={() => addRun(4, "🔥 Four through the covers!")} color="bg-blue-500 hover:bg-blue-600" />
+          <Button label="+6" icon="💥" onClick={() => addRun(6, "💥 Massive Six!")} color="bg-indigo-500 hover:bg-indigo-600" />
+          <Button label="Wicket" icon="⚡" onClick={addWicket} color="bg-red-500 hover:bg-red-600" />
+          <Button label="Dot" icon="⏱️" onClick={addBall} color="bg-yellow-500 hover:bg-yellow-600 text-black" />
+          <Button label="Reset" icon="♻️" onClick={reset} color="bg-gray-700 hover:bg-gray-800" />
+          <Button label="New Match" icon="🏁" onClick={resetMatch} color="bg-black hover:bg-gray-900" />
         </motion.div>
       </motion.div>
     </div>
